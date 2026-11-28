@@ -1028,24 +1028,23 @@ void AccessibilityHandler::postAnnouncement (const String& announcementString, A
     endif()
 endif()
 
-# Download GoogleTest Framework using CPM
-CPMAddPackage(
-    NAME GOOGLETEST
-    GITHUB_REPOSITORY google/googletest
-    GIT_TAG v1.15.2
-    VERSION 1.15.2
-    SOURCE_DIR ${LIB_DIR}/googletest
-    OPTIONS
-        "INSTALL_GTEST OFF"
-)
-
 enable_testing() # Allow running build tests
 
 add_subdirectory(plugin) # Add plugin project
 # The DSP suite is a host-run console binary (it reads test assets off the
 # build machine's disk and is driven by script/test-dsp.sh). Cross-compiling it
 # for iOS produces something that cannot be run, so keep it out of that build.
-if (NOT T3K_IOS)
+option(T3K_BUILD_DEV_TARGETS "Configure DSP tests and maintainer tools" ON)
+if (T3K_BUILD_DEV_TARGETS AND NOT T3K_IOS)
+    CPMAddPackage(
+        NAME GOOGLETEST
+        GITHUB_REPOSITORY google/googletest
+        GIT_TAG v1.15.2
+        VERSION 1.15.2
+        SOURCE_DIR ${LIB_DIR}/googletest
+        OPTIONS
+            "INSTALL_GTEST OFF"
+    )
     add_subdirectory(test)   # DSP test suite (DspTests, see script/test-dsp.sh)
     add_subdirectory(tools)  # maintainer utilities (PresetTool), EXCLUDE_FROM_ALL
 endif()
